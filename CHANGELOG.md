@@ -9,3 +9,30 @@ Workflows from git-hub-action-library v0.2.2: npm Trusted Publishing only
 ## 0.2.3
 
 Tests use test-web-library's three-fiber stand-in instead of their own copy; current library versions
+
+## 0.2.2
+
+- Workflows from the shared source (#13)
+- Workflows from the shared source (#14)
+- Latest Sharadox libraries: web-library ^0.8.0 (#17)
+
+## 0.2.1
+
+- One shared globe rotation, kept every frame (0.2.1) (#9)
+
+## 0.2.0
+
+- Security policy; shared actions 0.1.6 (third-party actions pinned) (#5)
+- The globe carries on across a soft navigation (0.2.0) (#7)
+
+## 0.1.2
+
+- The globe keeps its size when its parent scales in (0.1.2) (#3)
+
+## 0.1.1
+
+- American English; engines follows the Node.js LTS (#1)
+
+## 0.1.0
+
+- Start globe-web-library (0.1.0)
