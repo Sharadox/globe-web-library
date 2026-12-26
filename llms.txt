@@ -13,6 +13,8 @@
 - /hex-channel: hexChannel("#rrggbb") → [red, green, blue] from 0 to 1, for shader colors
 - /land-point-generator: landPoints(topology, options): evenly spaced dots on land (Fibonacci lattice), Antarctica left out below southernLimit
 - /web-gl-support: supportsWebGl(): whether the browser can create a WebGL context
+- /globe-scene: default export GlobeScene, the canvas (three.js); Globe loads it lazily, only on a graphics card
+- /web-gl-renderer: readWebGlRenderer(): "hardware" | "software" | "none", how the browser draws WebGL (software: SwiftShader, llvmpipe…); the globe draws only on hardware, otherwise a static sphere
 - /latitude-longitude-to-vector: latitudeLongitudeToVector(latitude, longitude, radius): a point on the sphere (longitude 0 faces the camera)
 - /marker: Marker: a city dot lying flat on the surface
 - /shader/arc: ARC_SHADER, and shader/dot, shader/atmosphere, shader/glow-vertex, shader/body: the globe's GLSL shaders

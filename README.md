@@ -6,7 +6,7 @@ An interactive 3D dot globe for React websites, built on three.js:
 - **Arcs:** a pulse travels from your home to each destination, and a marker with a pulsing ring sits at home.
 - **Motion:** drag to spin with inertia, a slow auto-rotation that eases back in, and a small tilt towards the pointer.
 - **Colors:** they come from your page, so a dark style draws white light and a light style draws dark ink.
-- **Performance and fallbacks:** it pauses while off screen, shows a static sphere without WebGL, and stops auto-rotating for reduced motion.
+- **Performance and fallbacks:** it pauses while off screen, shows a static sphere without WebGL or where WebGL is drawn on the processor (no graphics card, virtual machines, headless test browsers such as Lighthouse's: there every frame is copied back by the processor, slow enough to freeze the page), and stops auto-rotating for reduced motion. The canvas is an image (`role="img"`) named by `label`, and three.js loads only when it will draw (its own module, `…/globe-scene`).
 
 It also ships `globe-land-points`, which generates the land dots file from Natural Earth data.
 
@@ -41,16 +41,17 @@ The globe fills its positioned parent. Its halo and fallback follow `--globe-glo
 
 ## API
 
-| Import                                                                | Export                                                                             |
-| --------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| `…/globe`                                                             | `<Globe palette home destinations? landPoints? label? className?>`                 |
-| `…/world`                                                             | `<World>`, the three.js scene, to use inside your own `<Canvas>`                   |
-| `…/drag-controller`                                                   | `createDragController(initial, autoRotate)`: the motion, without React             |
-| `…/globe-drag`                                                        | `useGlobeDrag(initial, autoRotate)` → `[reference, controller]`                    |
-| `…/land-points`                                                       | `useLandPoints(url)` → `Float32Array` of latitude and longitude pairs, or `null`   |
-| `…/land-point-generator`                                              | `landPoints(topology, samples?, southernLimit?)`; bin `globe-land-points [output]` |
-| `…/color`                                                             | `globeColors({ ink, body, rim, dark })`                                            |
-| `…/latitude-longitude-to-vector`, `…/hex-channel`, `…/web-gl-support` | Helpers                                                                            |
+| Import                                                                                     | Export                                                                                        |
+| ------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------- |
+| `…/globe`                                                                                  | `<Globe palette home destinations? landPoints? label? className?>`                            |
+| `…/globe-scene`                                                                            | `<GlobeScene>` (default export): the globe's canvas, loaded by `Globe` only when it will draw |
+| `…/world`                                                                                  | `<World>`, the three.js scene, to use inside your own `<Canvas>`                              |
+| `…/drag-controller`                                                                        | `createDragController(initial, autoRotate)`: the motion, without React                        |
+| `…/globe-drag`                                                                             | `useGlobeDrag(initial, autoRotate)` → `[reference, controller]`                               |
+| `…/land-points`                                                                            | `useLandPoints(url)` → `Float32Array` of latitude and longitude pairs, or `null`              |
+| `…/land-point-generator`                                                                   | `landPoints(topology, samples?, southernLimit?)`; bin `globe-land-points [output]`            |
+| `…/color`                                                                                  | `globeColors({ ink, body, rim, dark })`                                                       |
+| `…/latitude-longitude-to-vector`, `…/hex-channel`, `…/web-gl-support`, `…/web-gl-renderer` | Helpers                                                                                       |
 
 ### Also exported
 
