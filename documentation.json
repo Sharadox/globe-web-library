@@ -1,0 +1,839 @@
+{
+  "name": "@sharadox/globe-web-library",
+  "description": "An interactive 3D dot globe for React (three.js): land dots, arcs with traveling pulses, markers, drag with inertia, auto-rotation, colors from the page, plus the land dots generator.",
+  "homepage": "https://sharadox.com/en/documentation/globe-web-library",
+  "install": "pnpm add -D @sharadox/globe-web-library",
+  "guide": "An interactive 3D dot globe for React websites, built on three.js:\n\n- **Land:** twinkling dots that fade towards the edge.\n- **Arcs:** a pulse travels from your home to each destination, and a marker with a pulsing ring sits at home.\n- **Motion:** drag to spin with inertia, a slow auto-rotation that eases back in, and a small tilt towards the pointer.\n- **Colors:** they come from your page, so a dark style draws white light and a light style draws dark ink.\n- **Performance and fallbacks:** it pauses while off screen, shows a static sphere without WebGL or where WebGL is drawn on the processor (no graphics card, virtual machines, headless test browsers such as Lighthouse's: there every frame is copied back by the processor, slow enough to freeze the page), and stops auto-rotating for reduced motion. The canvas is an image (`role=\"img\"`) named by `label`, and three.js loads only when it will draw (its own module, `…/globe-scene`).\n\nIt also ships `globe-land-points`, which generates the land dots file from Natural Earth data.\n\n## Use\n\n```tsx\n\"use client\";\nimport dynamic from \"next/dynamic\";\n\nconst Globe = dynamic(() => import(\"@sharadox/globe-web-library/globe\").then((module) => module.Globe), { ssr: false });\n\n<div style={{ position: \"relative\", aspectRatio: 1 }}>\n  <Globe\n    palette={{ ink: \"#ffffff\", body: \"#050505\", rim: \"#525252\", dark: true }}\n    home={{ latitude: 37.08, longitude: -8.03 }}\n    destinations={[\n      { latitude: 51.51, longitude: -0.13 },\n      { latitude: 40.71, longitude: -74 },\n    ]}\n  />\n</div>;\n```\n\nThe globe fills its positioned parent. Its halo and fallback follow `--globe-glow` (default `currentColor`) and `--globe-surface`.",
+  "modules": [
+    {
+      "name": "arc",
+      "summary": "",
+      "exports": [
+        {
+          "name": "Arc",
+          "kind": "component",
+          "import": "@sharadox/globe-web-library/arc",
+          "signatures": ["Arc(properties: ArcProperties): Element"],
+          "summary": "A light arc lifting off the surface between two places, with a pulse running along it.",
+          "examples": [],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "ArcProperties",
+          "kind": "interface",
+          "import": "@sharadox/globe-web-library/arc/type",
+          "signatures": ["interface ArcProperties"],
+          "summary": "",
+          "examples": [],
+          "members": [
+            {
+              "name": "colors",
+              "type": "GlobeColors",
+              "optional": false,
+              "summary": "",
+              "default": ""
+            },
+            {
+              "name": "from",
+              "type": "{ latitude: number; longitude: number }",
+              "optional": false,
+              "summary": "",
+              "default": ""
+            },
+            {
+              "name": "to",
+              "type": "readonly [number, number]",
+              "optional": false,
+              "summary": "",
+              "default": ""
+            },
+            {
+              "name": "offset",
+              "type": "number",
+              "optional": false,
+              "summary": "Phase of the traveling pulse, 0–1, so arcs don't pulse in sync.",
+              "default": ""
+            }
+          ],
+          "deprecated": null
+        }
+      ]
+    },
+    {
+      "name": "color",
+      "summary": "",
+      "exports": [
+        {
+          "name": "globeColors",
+          "kind": "function",
+          "import": "@sharadox/globe-web-library/color",
+          "signatures": ["globeColors(properties: GlobePalette): GlobeColors"],
+          "summary": "Turns a palette (hex colors and whether the page is dark) into the colors the globe's shaders need.",
+          "examples": ["globeColors({ ink: \"#ffffff\", body: \"#050505\", rim: \"#525252\", dark: true });"],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "GlobeColors",
+          "kind": "interface",
+          "import": "@sharadox/globe-web-library/color/type",
+          "signatures": ["interface GlobeColors"],
+          "summary": "The globe's colors, channels from 0 to 1 (as shaders take them).",
+          "examples": [],
+          "members": [
+            {
+              "name": "ink",
+              "type": "[number, number, number]",
+              "optional": false,
+              "summary": "Land dots, arcs and markers.",
+              "default": ""
+            },
+            {
+              "name": "inkHex",
+              "type": "string",
+              "optional": false,
+              "summary": "The same, as \"#rrggbb\", for standard three.js materials.",
+              "default": ""
+            },
+            {
+              "name": "body",
+              "type": "[number, number, number]",
+              "optional": false,
+              "summary": "The planet body, and its rim where it turns away.",
+              "default": ""
+            },
+            {
+              "name": "rim",
+              "type": "[number, number, number]",
+              "optional": false,
+              "summary": "",
+              "default": ""
+            },
+            {
+              "name": "additive",
+              "type": "boolean",
+              "optional": false,
+              "summary": "Light adds up on dark backgrounds; on light ones the ink is drawn normally.",
+              "default": ""
+            }
+          ],
+          "deprecated": null
+        },
+        {
+          "name": "GlobePalette",
+          "kind": "interface",
+          "import": "@sharadox/globe-web-library/color/type",
+          "signatures": ["interface GlobePalette"],
+          "summary": "Colors as a site writes them: \"#rrggbb\" values and whether the background is dark.",
+          "examples": [],
+          "members": [
+            {
+              "name": "ink",
+              "type": "string",
+              "optional": false,
+              "summary": "",
+              "default": ""
+            },
+            {
+              "name": "body",
+              "type": "string",
+              "optional": false,
+              "summary": "",
+              "default": ""
+            },
+            {
+              "name": "rim",
+              "type": "string",
+              "optional": false,
+              "summary": "",
+              "default": ""
+            },
+            {
+              "name": "dark",
+              "type": "boolean",
+              "optional": false,
+              "summary": "",
+              "default": ""
+            }
+          ],
+          "deprecated": null
+        }
+      ]
+    },
+    {
+      "name": "dots",
+      "summary": "",
+      "exports": [
+        {
+          "name": "Dots",
+          "kind": "component",
+          "import": "@sharadox/globe-web-library/dots",
+          "signatures": ["Dots(properties: DotsProperties): Element"],
+          "summary": "The land, drawn as twinkling points that fade towards the globe's edge.",
+          "examples": [],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "DotsProperties",
+          "kind": "interface",
+          "import": "@sharadox/globe-web-library/dots/type",
+          "signatures": ["interface DotsProperties"],
+          "summary": "",
+          "examples": [],
+          "members": [
+            {
+              "name": "colors",
+              "type": "GlobeColors",
+              "optional": false,
+              "summary": "",
+              "default": ""
+            },
+            {
+              "name": "data",
+              "type": "Float32Array",
+              "optional": false,
+              "summary": "Float32 [latitude, longitude] pairs.",
+              "default": ""
+            }
+          ],
+          "deprecated": null
+        }
+      ]
+    },
+    {
+      "name": "drag-controller",
+      "summary": "",
+      "exports": [
+        {
+          "name": "createDragController",
+          "kind": "function",
+          "import": "@sharadox/globe-web-library/drag-controller",
+          "signatures": ["createDragController(initial: GlobeRotation, autoRotate: boolean): GlobeDragController"],
+          "summary": "The globe's motion: drag to spin with inertia, a slow auto-rotation that eases back in two seconds after a drag,\nand a small tilt towards the pointer.",
+          "examples": [
+            "const controller = createDragController({ x: 0.4, y: -1 }, true);\ncontroller.step(1 / 60); // { x, y }"
+          ],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "GlobeRotation",
+          "kind": "interface",
+          "import": "@sharadox/globe-web-library/drag-controller/type",
+          "signatures": ["interface GlobeRotation"],
+          "summary": "A rotation in radians.",
+          "examples": [],
+          "members": [
+            {
+              "name": "x",
+              "type": "number",
+              "optional": false,
+              "summary": "",
+              "default": ""
+            },
+            {
+              "name": "y",
+              "type": "number",
+              "optional": false,
+              "summary": "",
+              "default": ""
+            }
+          ],
+          "deprecated": null
+        },
+        {
+          "name": "PointerSample",
+          "kind": "interface",
+          "import": "@sharadox/globe-web-library/drag-controller/type",
+          "signatures": ["interface PointerSample"],
+          "summary": "A pointer position and the element's box, as the controller needs them.",
+          "examples": [],
+          "members": [
+            {
+              "name": "clientX",
+              "type": "number",
+              "optional": false,
+              "summary": "",
+              "default": ""
+            },
+            {
+              "name": "clientY",
+              "type": "number",
+              "optional": false,
+              "summary": "",
+              "default": ""
+            },
+            {
+              "name": "bounds",
+              "type": "{ left: number; top: number; width: number; height: number }",
+              "optional": false,
+              "summary": "",
+              "default": ""
+            }
+          ],
+          "deprecated": null
+        },
+        {
+          "name": "GlobeDragController",
+          "kind": "interface",
+          "import": "@sharadox/globe-web-library/drag-controller/type",
+          "signatures": ["interface GlobeDragController"],
+          "summary": "Drag-to-spin state machine: feed it pointer events and step it every frame.",
+          "examples": [],
+          "members": [
+            {
+              "name": "down",
+              "type": "(clientX: number, clientY: number) => void",
+              "optional": false,
+              "summary": "",
+              "default": ""
+            },
+            {
+              "name": "move",
+              "type": "(sample: PointerSample) => void",
+              "optional": false,
+              "summary": "",
+              "default": ""
+            },
+            {
+              "name": "up",
+              "type": "() => void",
+              "optional": false,
+              "summary": "",
+              "default": ""
+            },
+            {
+              "name": "leave",
+              "type": "() => void",
+              "optional": false,
+              "summary": "",
+              "default": ""
+            },
+            {
+              "name": "step",
+              "type": "(deltaSeconds: number) => GlobeRotation",
+              "optional": false,
+              "summary": "Advances inertia and auto-rotation by `deltaSeconds`; returns the target rotation.",
+              "default": ""
+            },
+            {
+              "name": "rotation",
+              "type": "() => GlobeRotation",
+              "optional": false,
+              "summary": "The current rotation, without the tilt towards the pointer.",
+              "default": ""
+            }
+          ],
+          "deprecated": null
+        }
+      ]
+    },
+    {
+      "name": "globe",
+      "summary": "",
+      "exports": [
+        {
+          "name": "Globe",
+          "kind": "component",
+          "import": "@sharadox/globe-web-library/globe",
+          "signatures": ["Globe(properties: GlobeProperties): Element"],
+          "summary": "An interactive 3D dot globe: land as twinkling dots, arcs with traveling pulses from home to each destination,\nmarkers, a soft halo, drag to spin with inertia and a slow auto-rotation (off with reduced motion). It pauses\nwhen off screen, and shows a static sphere without WebGL or where WebGL is drawn on the processor (no graphics card:\nevery frame there would freeze the page). Client only: load it with `next/dynamic` and `ssr: false`.",
+          "examples": [
+            "const Globe = dynamic(() => import(\"@sharadox/globe-web-library/globe\").then((module) => module.Globe), { ssr: false });\n<Globe palette={{ ink: \"#fff\", body: \"#050505\", rim: \"#525252\", dark: true }} home={{ latitude: 37.08, longitude: -8.03 }} />"
+          ],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "GlobeProperties",
+          "kind": "interface",
+          "import": "@sharadox/globe-web-library/globe/type",
+          "signatures": ["interface GlobeProperties"],
+          "summary": "",
+          "examples": [],
+          "members": [
+            {
+              "name": "palette",
+              "type": "GlobePalette",
+              "optional": false,
+              "summary": "Colors (hex) and whether the background is dark; pass new ones when the page's style changes.",
+              "default": ""
+            },
+            {
+              "name": "home",
+              "type": "Place",
+              "optional": false,
+              "summary": "Where arcs start and the globe first faces.",
+              "default": ""
+            },
+            {
+              "name": "destinations",
+              "type": "readonly Place[]",
+              "optional": true,
+              "summary": "Where arcs go.",
+              "default": ""
+            },
+            {
+              "name": "landPoints",
+              "type": "string",
+              "optional": true,
+              "summary": "The land dots file made by `globe-land-points`; \"/globe/land.bin\" by default.",
+              "default": ""
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "optional": true,
+              "summary": "Accessible name of the canvas; \"Interactive globe\" by default.",
+              "default": ""
+            },
+            {
+              "name": "className",
+              "type": "string",
+              "optional": true,
+              "summary": "",
+              "default": ""
+            }
+          ],
+          "deprecated": null
+        }
+      ]
+    },
+    {
+      "name": "globe-drag",
+      "summary": "",
+      "exports": [
+        {
+          "name": "useGlobeDrag",
+          "kind": "function",
+          "import": "@sharadox/globe-web-library/globe-drag",
+          "signatures": [
+            "useGlobeDrag(initial: GlobeRotation, autoRotate: boolean): readonly [RefObject<HTMLDivElement | null>, GlobeDragController]"
+          ],
+          "summary": "Connects the drag controller to an element's pointer events (with pointer capture and grab cursors). Attach the\nreturned reference to the element that receives the pointer; step the controller every frame. When the page is\nrebuilt in place (a soft navigation, such as switching language), the globe carries on from the rotation the\nprevious one had.",
+          "examples": [],
+          "members": [],
+          "deprecated": null
+        }
+      ]
+    },
+    {
+      "name": "globe-scene",
+      "summary": "",
+      "exports": [
+        {
+          "name": "default",
+          "kind": "function",
+          "import": "@sharadox/globe-web-library/globe-scene",
+          "signatures": ["default(properties: GlobeSceneProperties): Element"],
+          "summary": "The globe's canvas: three.js and its React renderer, about 900 kB, in a module of its own so that `Globe` loads\nit only when it will draw (a graphics card, not the processor). An image named by `label`, drawing frames only\nwhile visible.",
+          "examples": [
+            "const GlobeScene = lazy(() => import(\"@sharadox/globe-web-library/globe-scene\"));\n<GlobeScene data={dots} drag={controller} colors={colors} home={home} destinations={[]} visible label=\"Globe\" />"
+          ],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "GlobeSceneProperties",
+          "kind": "interface",
+          "import": "@sharadox/globe-web-library/globe-scene/type",
+          "signatures": ["interface GlobeSceneProperties"],
+          "summary": "",
+          "examples": [],
+          "members": [
+            {
+              "name": "data",
+              "type": "Float32Array",
+              "optional": false,
+              "summary": "Float32 [latitude, longitude] land pairs.",
+              "default": ""
+            },
+            {
+              "name": "drag",
+              "type": "GlobeDragController",
+              "optional": false,
+              "summary": "Supplies the rotation each frame.",
+              "default": ""
+            },
+            {
+              "name": "colors",
+              "type": "GlobeColors",
+              "optional": false,
+              "summary": "",
+              "default": ""
+            },
+            {
+              "name": "home",
+              "type": "Place",
+              "optional": false,
+              "summary": "",
+              "default": ""
+            },
+            {
+              "name": "destinations",
+              "type": "readonly Place[]",
+              "optional": false,
+              "summary": "",
+              "default": ""
+            },
+            {
+              "name": "visible",
+              "type": "boolean",
+              "optional": false,
+              "summary": "Whether it is on screen: frames are drawn only then.",
+              "default": ""
+            },
+            {
+              "name": "label",
+              "type": "string",
+              "optional": false,
+              "summary": "Accessible name of the canvas.",
+              "default": ""
+            }
+          ],
+          "deprecated": null
+        }
+      ]
+    },
+    {
+      "name": "hex-channel",
+      "summary": "",
+      "exports": [
+        {
+          "name": "hexChannel",
+          "kind": "function",
+          "import": "@sharadox/globe-web-library/hex-channel",
+          "signatures": ["hexChannel(hex: string): [number, number, number]"],
+          "summary": "\"#rrggbb\" (or \"#rgb\") as red, green and blue from 0 to 1, for shader colors.",
+          "examples": [],
+          "members": [],
+          "deprecated": null
+        }
+      ]
+    },
+    {
+      "name": "land-point-generator",
+      "summary": "",
+      "exports": [
+        {
+          "name": "landPoints",
+          "kind": "function",
+          "import": "@sharadox/globe-web-library/land-point-generator",
+          "signatures": ["landPoints(topology: Topology, samples?: number, southernLimit?: number): Float32Array"],
+          "summary": "Evenly spaced dots on land (a Fibonacci lattice over the sphere), as [latitude, longitude] pairs, from a\nworld-atlas land topology. Antarctica is left out below `southernLimit` for a cleaner silhouette.",
+          "examples": ["landPoints(topology, 42000).length / 2; // ≈ number of dots"],
+          "members": [],
+          "deprecated": null
+        }
+      ]
+    },
+    {
+      "name": "land-points",
+      "summary": "",
+      "exports": [
+        {
+          "name": "useLandPoints",
+          "kind": "function",
+          "import": "@sharadox/globe-web-library/land-points",
+          "signatures": ["useLandPoints(url?: string): Float32Array<ArrayBufferLike> | null"],
+          "summary": "Loads precomputed land dots (Float32 latitude/longitude pairs, see the `globe-land-points` command) from a URL.\n`null` until loaded. Each address is loaded once per page session, so a globe that mounts again (for example after\nswitching language) draws at once.",
+          "examples": [],
+          "members": [],
+          "deprecated": null
+        }
+      ]
+    },
+    {
+      "name": "latitude-longitude-to-vector",
+      "summary": "",
+      "exports": [
+        {
+          "name": "latitudeLongitudeToVector",
+          "kind": "function",
+          "import": "@sharadox/globe-web-library/latitude-longitude-to-vector",
+          "signatures": ["latitudeLongitudeToVector(latitude: number, longitude: number, radius?: number): Vector3"],
+          "summary": "A point on a sphere of `radius`. Longitude 0 faces the camera (+z), so\n`rotation.y = -longitude` brings a longitude to the front and `rotation.x = latitude` centers a latitude.",
+          "examples": [],
+          "members": [],
+          "deprecated": null
+        }
+      ]
+    },
+    {
+      "name": "marker",
+      "summary": "",
+      "exports": [
+        {
+          "name": "Marker",
+          "kind": "component",
+          "import": "@sharadox/globe-web-library/marker",
+          "signatures": ["Marker(properties: MarkerProperties): Element"],
+          "summary": "A city dot lying flat on the surface.",
+          "examples": [],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "MarkerProperties",
+          "kind": "interface",
+          "import": "@sharadox/globe-web-library/marker/type",
+          "signatures": ["interface MarkerProperties"],
+          "summary": "",
+          "examples": [],
+          "members": [
+            {
+              "name": "color",
+              "type": "string",
+              "optional": false,
+              "summary": "\"#rrggbb\".",
+              "default": ""
+            },
+            {
+              "name": "latitude",
+              "type": "number",
+              "optional": false,
+              "summary": "",
+              "default": ""
+            },
+            {
+              "name": "longitude",
+              "type": "number",
+              "optional": false,
+              "summary": "",
+              "default": ""
+            },
+            {
+              "name": "home",
+              "type": "boolean",
+              "optional": true,
+              "summary": "The home marker is larger and sends out a pulsing ring.",
+              "default": ""
+            }
+          ],
+          "deprecated": null
+        }
+      ]
+    },
+    {
+      "name": "place",
+      "summary": "",
+      "exports": [
+        {
+          "name": "Place",
+          "kind": "interface",
+          "import": "@sharadox/globe-web-library/place/type",
+          "signatures": ["interface Place"],
+          "summary": "A place on the globe.",
+          "examples": [],
+          "members": [
+            {
+              "name": "latitude",
+              "type": "number",
+              "optional": false,
+              "summary": "",
+              "default": ""
+            },
+            {
+              "name": "longitude",
+              "type": "number",
+              "optional": false,
+              "summary": "",
+              "default": ""
+            }
+          ],
+          "deprecated": null
+        }
+      ]
+    },
+    {
+      "name": "shader/arc",
+      "summary": "",
+      "exports": [
+        {
+          "name": "ARC_SHADER",
+          "kind": "constant",
+          "import": "@sharadox/globe-web-library/shader/arc",
+          "signatures": ["ARC_SHADER: { vertex: string; fragment: string }"],
+          "summary": "Arcs: a faint path plus a bright pulse traveling along it.",
+          "examples": [],
+          "members": [],
+          "deprecated": null
+        }
+      ]
+    },
+    {
+      "name": "shader/atmosphere",
+      "summary": "",
+      "exports": [
+        {
+          "name": "ATMOSPHERE_SHADER",
+          "kind": "constant",
+          "import": "@sharadox/globe-web-library/shader/atmosphere",
+          "signatures": ["ATMOSPHERE_SHADER: { vertex: string; fragment: string }"],
+          "summary": "Outer atmosphere, drawn on back faces: strongest just outside the edge, fading to zero at the rim.",
+          "examples": [],
+          "members": [],
+          "deprecated": null
+        }
+      ]
+    },
+    {
+      "name": "shader/body",
+      "summary": "",
+      "exports": [
+        {
+          "name": "BODY_SHADER",
+          "kind": "constant",
+          "import": "@sharadox/globe-web-library/shader/body",
+          "signatures": ["BODY_SHADER: { vertex: string; fragment: string }"],
+          "summary": "The planet body with a fresnel rim, in the style's colors.",
+          "examples": [],
+          "members": [],
+          "deprecated": null
+        }
+      ]
+    },
+    {
+      "name": "shader/dot",
+      "summary": "",
+      "exports": [
+        {
+          "name": "DOT_SHADER",
+          "kind": "constant",
+          "import": "@sharadox/globe-web-library/shader/dot",
+          "signatures": ["DOT_SHADER: { vertex: string; fragment: string }"],
+          "summary": "Land dots: facing dots are bright, edge dots fade, a few twinkle.",
+          "examples": [],
+          "members": [],
+          "deprecated": null
+        }
+      ]
+    },
+    {
+      "name": "shader/glow-vertex",
+      "summary": "",
+      "exports": [
+        {
+          "name": "GLOW_VERTEX",
+          "kind": "constant",
+          "import": "@sharadox/globe-web-library/shader/glow-vertex",
+          "signatures": [
+            "GLOW_VERTEX: \"\\n  varying vec3 viewNormal;\\n  void main() {\\n    viewNormal = normalize(normalMatrix * normal);\\n    gl_Position = projectionMatrix * modelViewMatrix * vec4(…"
+          ],
+          "summary": "Vertex shader that passes the view-space normal on, for fresnel effects.",
+          "examples": [],
+          "members": [],
+          "deprecated": null
+        }
+      ]
+    },
+    {
+      "name": "web-gl-renderer",
+      "summary": "",
+      "exports": [
+        {
+          "name": "readWebGlRenderer",
+          "kind": "function",
+          "import": "@sharadox/globe-web-library/web-gl-renderer",
+          "signatures": ["readWebGlRenderer(): WebGlRenderer"],
+          "summary": "How this browser draws WebGL: on a graphics card (\"hardware\"), on the processor (\"software\": SwiftShader,\nllvmpipe, Microsoft Basic Render Driver…, as on machines without a usable graphics card, in virtual machines and in\nheadless test browsers such as Lighthouse's, where every frame is drawn and copied back by the processor, slow\nenough to freeze the page), or not at all (\"none\"). A hidden renderer name counts as hardware. The test context is\ngiven back at once.",
+          "examples": [
+            "const [renderer] = useState(readWebGlRenderer);\nrenderer === \"hardware\" ? <Canvas /> : <StaticPicture />;"
+          ],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "WebGlRenderer",
+          "kind": "type",
+          "import": "@sharadox/globe-web-library/web-gl-renderer/type",
+          "signatures": ["type WebGlRenderer = \"hardware\" | \"software\" | \"none\""],
+          "summary": "How a browser draws WebGL: on a graphics card, on the processor, or not at all.",
+          "examples": [],
+          "members": [],
+          "deprecated": null
+        }
+      ]
+    },
+    {
+      "name": "web-gl-support",
+      "summary": "",
+      "exports": [
+        {
+          "name": "supportsWebGl",
+          "kind": "function",
+          "import": "@sharadox/globe-web-library/web-gl-support",
+          "signatures": ["supportsWebGl(): boolean"],
+          "summary": "Whether this browser can create a WebGL context.",
+          "examples": [],
+          "members": [],
+          "deprecated": null
+        }
+      ]
+    },
+    {
+      "name": "world",
+      "summary": "",
+      "exports": [
+        {
+          "name": "World",
+          "kind": "component",
+          "import": "@sharadox/globe-web-library/world",
+          "signatures": ["World(properties: WorldProperties): Element"],
+          "summary": "The planet scene: body, atmosphere, land dots, arcs from home and markers. Rotation comes from the drag controller.",
+          "examples": [],
+          "members": [],
+          "deprecated": null
+        },
+        {
+          "name": "WorldProperties",
+          "kind": "interface",
+          "import": "@sharadox/globe-web-library/world/type",
+          "signatures": ["interface WorldProperties"],
+          "summary": "",
+          "examples": [],
+          "members": [
+            {
+              "name": "data",
+              "type": "Float32Array",
+              "optional": false,
+              "summary": "Float32 [latitude, longitude] land pairs.",
+              "default": ""
+            },
+            {
+              "name": "drag",
+              "type": "GlobeDragController",
+              "optional": false,
+              "summary": "Supplies the rotation each frame.",
+              "default": ""
+            },
+            {
+              "name": "colors",
+              "type": "GlobeColors",
+              "optional": false,
+              "summary": "",
+              "default": ""
+            },
+            {
+              "name": "home",
+              "type": "Place",
+              "optional": false,
+              "summary": "Where arcs start, marked with a pulsing ring.",
+              "default": ""
+            },
+            {
+              "name": "destinations",
+              "type": "readonly Place[]",
+              "optional": false,
+              "summary": "Where arcs go.",
+              "default": ""
+            }
+          ],
+          "deprecated": null
+        }
+      ]
+    }
+  ]
+}

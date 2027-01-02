@@ -1,20 +1,143 @@
 # @sharadox/globe-web-library
 
-> Interactive 3D dot globe for React (three.js + @react-three/fiber), client-only.
+> An interactive 3D dot globe for React (three.js): land dots, arcs with traveling pulses, markers, drag with inertia, auto-rotation, colors from the page, plus the land dots generator.
 
-- /globe: <Globe palette={{ ink, body, rim, dark }} home={{ latitude, longitude }} destinations={[...]} landPoints="/globe/land.bin" label className /> — fills positioned parent; load with next/dynamic ssr:false
-- Generate land dots: `globe-land-points public/globe/land.bin` (bin) or landPoints(topology, samples=42000, southernLimit=-60)
-- /drag-controller createDragController(initial, autoRotate) (pure); /globe-drag useGlobeDrag; /land-points useLandPoints(url)
-- /world <World> scene for custom Canvas; /color globeColors(palette)
-- CSS vars: --globe-glow, --globe-surface
-- Peer: react, react-dom. License: Sharadox Open Source License 0.3.0
-- Continuity on a soft navigation (web-library isSoftNavigation, e.g. a language switch): the new globe carries on from the previous rotation (controller.rotation()), starts exactly there (no swing-in), and land dots are cached per address
-- /arc: Arc: a light arc between two places with a pulse along it
-- /hex-channel: hexChannel("#rrggbb") → [red, green, blue] from 0 to 1, for shader colors
-- /land-point-generator: landPoints(topology, options): evenly spaced dots on land (Fibonacci lattice), Antarctica left out below southernLimit
-- /web-gl-support: supportsWebGl(): whether the browser can create a WebGL context
-- /globe-scene: default export GlobeScene, the canvas (three.js); Globe loads it lazily, only on a graphics card
-- /web-gl-renderer: readWebGlRenderer(): "hardware" | "software" | "none", how the browser draws WebGL (software: SwiftShader, llvmpipe…); the globe draws only on hardware, otherwise a static sphere
-- /latitude-longitude-to-vector: latitudeLongitudeToVector(latitude, longitude, radius): a point on the sphere (longitude 0 faces the camera)
-- /marker: Marker: a city dot lying flat on the surface
-- /shader/arc: ARC_SHADER, and shader/dot, shader/atmosphere, shader/glow-vertex, shader/body: the globe's GLSL shaders
+Full documentation: https://sharadox.com/en/documentation/globe-web-library
+
+An interactive 3D dot globe for React websites, built on three.js:
+
+- **Land:** twinkling dots that fade towards the edge.
+- **Arcs:** a pulse travels from your home to each destination, and a marker with a pulsing ring sits at home.
+- **Motion:** drag to spin with inertia, a slow auto-rotation that eases back in, and a small tilt towards the pointer.
+- **Colors:** they come from your page, so a dark style draws white light and a light style draws dark ink.
+- **Performance and fallbacks:** it pauses while off screen, shows a static sphere without WebGL or where WebGL is drawn on the processor (no graphics card, virtual machines, headless test browsers such as Lighthouse's: there every frame is copied back by the processor, slow enough to freeze the page), and stops auto-rotating for reduced motion. The canvas is an image (`role="img"`) named by `label`, and three.js loads only when it will draw (its own module, `…/globe-scene`).
+
+It also ships `globe-land-points`, which generates the land dots file from Natural Earth data.
+
+## Use
+
+```tsx
+"use client";
+import dynamic from "next/dynamic";
+
+const Globe = dynamic(() => import("@sharadox/globe-web-library/globe").then((module) => module.Globe), { ssr: false });
+
+<div style={{ position: "relative", aspectRatio: 1 }}>
+  <Globe
+    palette={{ ink: "#ffffff", body: "#050505", rim: "#525252", dark: true }}
+    home={{ latitude: 37.08, longitude: -8.03 }}
+    destinations={[
+      { latitude: 51.51, longitude: -0.13 },
+      { latitude: 40.71, longitude: -74 },
+    ]}
+  />
+</div>;
+```
+
+The globe fills its positioned parent. Its halo and fallback follow `--globe-glow` (default `currentColor`) and `--globe-surface`.
+
+## Install
+
+```sh
+pnpm add -D @sharadox/globe-web-library
+```
+
+## API
+
+Each export in a line: its signature and the first sentence of its JSDoc. Its properties, examples and the rest of its words: https://sharadox.com/en/documentation/globe-web-library.
+
+### `@sharadox/globe-web-library/arc`
+
+- `Arc(properties: ArcProperties): Element`: A light arc lifting off the surface between two places, with a pulse running along it.
+- `interface ArcProperties`
+
+### `@sharadox/globe-web-library/color`
+
+- `globeColors(properties: GlobePalette): GlobeColors`: Turns a palette (hex colors and whether the page is dark) into the colors the globe's shaders need.
+- `interface GlobeColors`: The globe's colors, channels from 0 to 1 (as shaders take them).
+- `interface GlobePalette`: Colors as a site writes them: "#rrggbb" values and whether the background is dark.
+
+### `@sharadox/globe-web-library/dots`
+
+- `Dots(properties: DotsProperties): Element`: The land, drawn as twinkling points that fade towards the globe's edge.
+- `interface DotsProperties`
+
+### `@sharadox/globe-web-library/drag-controller`
+
+- `createDragController(initial: GlobeRotation, autoRotate: boolean): GlobeDragController`: The globe's motion: drag to spin with inertia, a slow auto-rotation that eases back in two seconds after a drag, and a small tilt towards the pointer.
+- `interface GlobeRotation`: A rotation in radians.
+- `interface PointerSample`: A pointer position and the element's box, as the controller needs them.
+- `interface GlobeDragController`: Drag-to-spin state machine: feed it pointer events and step it every frame.
+
+### `@sharadox/globe-web-library/globe`
+
+- `Globe(properties: GlobeProperties): Element`: An interactive 3D dot globe: land as twinkling dots, arcs with traveling pulses from home to each destination, markers, a soft halo, drag to spin with inertia and a slow auto-rotation (off with reduced motion).
+- `interface GlobeProperties`
+
+### `@sharadox/globe-web-library/globe-drag`
+
+- `useGlobeDrag(initial: GlobeRotation, autoRotate: boolean): readonly [RefObject<HTMLDivElement | null>, GlobeDragController]`: Connects the drag controller to an element's pointer events (with pointer capture and grab cursors).
+
+### `@sharadox/globe-web-library/globe-scene`
+
+- `default(properties: GlobeSceneProperties): Element`: The globe's canvas: three.js and its React renderer, about 900 kB, in a module of its own so that `Globe` loads it only when it will draw (a graphics card, not the processor).
+- `interface GlobeSceneProperties`
+
+### `@sharadox/globe-web-library/hex-channel`
+
+- `hexChannel(hex: string): [number, number, number]`: "#rrggbb" (or "#rgb") as red, green and blue from 0 to 1, for shader colors.
+
+### `@sharadox/globe-web-library/land-point-generator`
+
+- `landPoints(topology: Topology, samples?: number, southernLimit?: number): Float32Array`: Evenly spaced dots on land (a Fibonacci lattice over the sphere), as [latitude, longitude] pairs, from a world-atlas land topology.
+
+### `@sharadox/globe-web-library/land-points`
+
+- `useLandPoints(url?: string): Float32Array<ArrayBufferLike> | null`: Loads precomputed land dots (Float32 latitude/longitude pairs, see the `globe-land-points` command) from a URL.
+
+### `@sharadox/globe-web-library/latitude-longitude-to-vector`
+
+- `latitudeLongitudeToVector(latitude: number, longitude: number, radius?: number): Vector3`: A point on a sphere of `radius`.
+
+### `@sharadox/globe-web-library/marker`
+
+- `Marker(properties: MarkerProperties): Element`: A city dot lying flat on the surface.
+- `interface MarkerProperties`
+
+### `@sharadox/globe-web-library/place`
+
+- `interface Place`: A place on the globe.
+
+### `@sharadox/globe-web-library/shader/arc`
+
+- `ARC_SHADER: { vertex: string; fragment: string }`: Arcs: a faint path plus a bright pulse traveling along it.
+
+### `@sharadox/globe-web-library/shader/atmosphere`
+
+- `ATMOSPHERE_SHADER: { vertex: string; fragment: string }`: Outer atmosphere, drawn on back faces: strongest just outside the edge, fading to zero at the rim.
+
+### `@sharadox/globe-web-library/shader/body`
+
+- `BODY_SHADER: { vertex: string; fragment: string }`: The planet body with a fresnel rim, in the style's colors.
+
+### `@sharadox/globe-web-library/shader/dot`
+
+- `DOT_SHADER: { vertex: string; fragment: string }`: Land dots: facing dots are bright, edge dots fade, a few twinkle.
+
+### `@sharadox/globe-web-library/shader/glow-vertex`
+
+- `GLOW_VERTEX: "\n  varying vec3 viewNormal;\n  void main() {\n    viewNormal = normalize(normalMatrix * normal);\n    gl_Position = projectionMatrix * modelViewMatrix * vec4(…`: Vertex shader that passes the view-space normal on, for fresnel effects.
+
+### `@sharadox/globe-web-library/web-gl-renderer`
+
+- `readWebGlRenderer(): WebGlRenderer`: How this browser draws WebGL: on a graphics card ("hardware"), on the processor ("software": SwiftShader, llvmpipe, Microsoft Basic Render Driver…, as on machines without a usable graphics card, in virtual machines and in headless test browsers such as Lighthouse's, where every frame is drawn and copied back by the processor, slow enough to freeze the page), or not at all ("none").
+- `type WebGlRenderer = "hardware" | "software" | "none"`: How a browser draws WebGL: on a graphics card, on the processor, or not at all.
+
+### `@sharadox/globe-web-library/web-gl-support`
+
+- `supportsWebGl(): boolean`: Whether this browser can create a WebGL context.
+
+### `@sharadox/globe-web-library/world`
+
+- `World(properties: WorldProperties): Element`: The planet scene: body, atmosphere, land dots, arcs from home and markers.
+- `interface WorldProperties`
