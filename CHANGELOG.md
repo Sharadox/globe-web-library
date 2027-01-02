@@ -2,6 +2,10 @@
 
 What changed in each version of `@sharadox/globe-web-library`, newest first.
 
+## 0.2.7
+
+Documentation from its JSDoc: documentation.json, llms.txt and a short README, written by documentation-generate; a shorter agent guide.
+
 ## 0.2.6
 
 Where WebGL is drawn on the processor (no graphics card, virtual machines, headless test browsers such as Lighthouse's), the globe shows its static sphere instead of drawing every frame, which froze the page there; three.js now loads only when the globe will draw (its own module, globe-scene); the canvas is an image (role img) so its name is allowed; readWebGlRenderer tells hardware, software or none.
